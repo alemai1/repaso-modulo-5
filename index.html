@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FICDE - Auxiliar de Enfermería Módulo 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-oscuro: #1f2121;
+            --azul-marino: #134252;
+            --blanco: #ffffff;
+            --naranja: #e68161;
+            --naranja-oscuro: #a84d2f;
+            --gris-claro: #f5f5f5;
+            --gris-borde: #d1d5db;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--azul-oscuro);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 100%);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 30px;
+            border-radius: 12px;
+        }
+
+        .logo-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--blanco);
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .nav-unidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-unidad {
+            padding: 12px 16px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-unidad:hover {
+            background: var(--gris-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19,66,82,0.15);
+        }
+
+        .btn-unidad.activo {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            border-color: var(--azul-marino);
+        }
+
+        .contenido-unidad { display: none; }
+        .contenido-unidad.activo { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .ejercicio-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover { background: var(--gris-claro); }
+        .tab-btn.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+        .ejercicio-container {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--azul-marino);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pregunta {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--naranja);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .pregunta-texto {
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .opcion, .verdadero-falso {
+            padding: 12px 15px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .opcion:hover:not(:disabled), .verdadero-falso:hover:not(:disabled) {
+            background: var(--gris-claro);
+            transform: translateX(4px);
+        }
+
+        .opcion:disabled, .verdadero-falso:disabled { cursor: not-allowed; }
+
+        .opcion.seleccionada {
+            background: var(--naranja);
+            color: var(--blanco);
+            border-color: var(--naranja);
+        }
+
+        .opcion.correcta {
+            background: #10b981;
+            color: var(--blanco);
+            border-color: #10b981;
+        }
+
+        .opcion.incorrecta {
+            background: #ef4444;
+            color: var(--blanco);
+            border-color: #ef4444;
+        }
+
+        .verdadero-falso.correcta {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .verdadero-falso.incorrecta {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        .respuesta-info {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .respuesta-info.mostrar { display: block; }
+
+        .respuesta-info h4 {
+            color: #0284c7;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .respuesta-info p {
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .botones-ejercicio {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-primario {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--naranja-oscuro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,129,97,0.3);
+        }
+
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-secundario {
+            background: var(--gris-claro);
+            color: var(--azul-oscuro);
+            border: 2px solid var(--gris-borde);
+        }
+
+        .btn-secundario:hover { background: var(--blanco); }
+
+        .contador {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .puntuacion {
+            background: #10b981;
+            color: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; }
+            .logo-text { font-size: 1.8em; }
+            .header-title { font-size: 1em; }
+            .container { padding: 15px; margin: 15px auto; }
+            .nav-unidades { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .ejercicio-tabs { grid-template-columns: repeat(2,1fr); }
+            .ejercicio-container { padding: 15px; }
+            .btn-unidad, .tab-btn { font-size: 0.85em; padding: 10px 12px; }
+            .botones-ejercicio { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo-text">FICDE</div>
+                <div class="header-title">
+                    Auxiliar de Enfermería - Módulo 5<br>
+                    Sistema digestivo, urinario y endócrino
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-unidades">
+            <button class="btn-unidad activo" data-unidad="0">
+                🧬 Unidad 1: Introducción celular
+            </button>
+            <button class="btn-unidad" data-unidad="1">
+                🍽️ Unidad 2: Sistema digestivo
+            </button>
+            <button class="btn-unidad" data-unidad="2">
+                🚽 Unidad 3–5: Urinario y alteraciones
+            </button>
+            <button class="btn-unidad" data-unidad="3">
+                🧠 Unidad 6–7: Endocrino y trastornos
+            </button>
+        </div>
+
+        <div id="unidades-contenido"></div>
+    </div>
+
+    <script>
+        const unidadesData = [
+            {
+                nombre: "Unidad 1: Introducción celular",
+                icono: "🧬",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "Según el módulo, la homeostasis se define como:",
+                            opciones: [
+                                "La capacidad de una célula para reproducirse",
+                                "La suma de todos los órganos del cuerpo",
+                                "El conjunto de fenómenos de autorregulación que mantienen constante el medio interno",
+                                "El proceso de digestión de nutrientes en el intestino delgado"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La homeostasis es el conjunto de fenómenos de autorregulación que mantienen relativamente constante la composición y propiedades del medio interno."
+                        },
+                        {
+                            pregunta: "¿Cuál es el orden correcto de organización estructural del cuerpo humano?",
+                            opciones: [
+                                "Célula → Tejido → Órgano → Sistema de órganos",
+                                "Tejido → Célula → Sistema de órganos → Órgano",
+                                "Órgano → Célula → Tejido → Sistema",
+                                "Sistema → Órgano → Tejido → Célula"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Las células se agrupan en tejidos, los tejidos forman órganos y los órganos relacionados forman sistemas de órganos."
+                        },
+                        {
+                            pregunta: "La función de relación celular se basa en:",
+                            opciones: [
+                                "La división celular",
+                                "La capacidad de recibir estímulos y emitir respuestas",
+                                "La excreción de productos de desecho",
+                                "La absorción de nutrientes"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La función de relación implica sensibilidad a estímulos del medio y generación de respuestas ante ellos."
+                        },
+                        {
+                            pregunta: "Según el módulo, las funciones básicas de la célula que también necesita el cuerpo humano son:",
+                            opciones: [
+                                "Digestión, circulación y excreción",
+                                "Homeostasis, respiración y circulación",
+                                "Nutrición, relación y reproducción",
+                                "Reproducción, circulación y excreción"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se explica que, al igual que la célula, el cuerpo debe satisfacer nutrición, relación y reproducción para mantenerse en equilibrio."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La célula es la porción más pequeña de materia que puede tener existencia propia.",
+                            respuesta: true,
+                            explicacion: "El texto define la célula como la porción más pequeña de materia con existencia propia."
+                        },
+                        {
+                            pregunta: "Todas las células del cuerpo humano tienen la misma forma y tamaño.",
+                            respuesta: false,
+                            explicacion: "Se indica que las células poseen diferentes formas y tamaños según la función que cumplen."
+                        },
+                        {
+                            pregunta: "La nutrición celular incluye digestión, circulación, respiración y excreción.",
+                            respuesta: true,
+                            explicacion: "La nutrición comprende digestión de nutrientes, circulación, respiración y excreción."
+                        },
+                        {
+                            pregunta: "Los órganos están formados por un único tipo de tejido especializado.",
+                            respuesta: false,
+                            explicacion: "Los órganos se definen como estructuras compuestas por dos o más tejidos organizados para una función."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Soy la unidad básica de estructura y función; sola o en millones, mantengo al cuerpo en equilibrio. ¿Quién soy?",
+                            opciones: ["Tejido", "Célula", "Órgano", "Sistema de órganos"],
+                            respuesta: 1,
+                            explicacion: "La célula es la unidad básica de los seres vivos."
+                        },
+                        {
+                            pregunta: "Si me pierdo, aparece la enfermedad; si me restablezco, el cuerpo vuelve al equilibrio. ¿Qué concepto del módulo soy?",
+                            opciones: ["Metabolismo", "Homeostasis", "Reproducción", "Digestión"],
+                            respuesta: 1,
+                            explicacion: "La ruptura de la homeostasis se asocia a enfermedad, y el organismo busca volver al equilibrio."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 2: Sistema digestivo",
+                icono: "🍽️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es la función principal del intestino delgado según el módulo?",
+                            opciones: [
+                                "Almacenar bilis",
+                                "Transformar quimo en heces",
+                                "Realizar la mayor parte de la digestión y absorción de nutrientes",
+                                "Producir hormonas digestivas"
+                            ],
+                            respuesta: 2,
+                            explicacion: "El intestino delgado realiza alrededor del 90% de la digestión y absorción de nutrientes."
+                        },
+                        {
+                            pregunta: "¿Qué función NO corresponde al estómago?",
+                            opciones: [
+                                "Almacenamiento temporal del alimento",
+                                "Digestión química de proteínas",
+                                "Segregar factor intrínseco para vitamina B12",
+                                "Absorber la mayor parte de nutrientes al torrente sanguíneo"
+                            ],
+                            respuesta: 3,
+                            explicacion: "La mayor absorción de nutrientes ocurre en el intestino delgado, no en el estómago."
+                        },
+                        {
+                            pregunta: "¿Cuál de las siguientes estructuras produce bilis y cuál la almacena?",
+                            opciones: [
+                                "Hígado la produce y vesícula biliar la almacena",
+                                "Páncreas la produce y estómago la almacena",
+                                "Estómago la produce y duodeno la almacena",
+                                "Vesícula la produce y hígado la almacena"
+                            ],
+                            respuesta: 0,
+                            explicacion: "El hígado sintetiza bilis y la vesícula biliar la almacena para liberarla al duodeno."
+                        },
+                        {
+                            pregunta: "El peristaltismo se define como:",
+                            opciones: [
+                                "Secreción de enzimas digestivas",
+                                "Contracción y relajación muscular que impulsa el bolo o quimo",
+                                "Almacenamiento de heces en el recto",
+                                "Filtrado de sangre en el riñón"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El peristaltismo es la contracción y relajación del músculo liso que propulsa el contenido a lo largo del tracto."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El esófago tiene una función motora de conducción del bolo alimenticio, sin realizar digestión ni absorción significativas.",
+                            respuesta: true,
+                            explicacion: "Se describe al esófago como un tubo muscular cuya función es exclusivamente motora."
+                        },
+                        {
+                            pregunta: "El colon reabsorbe hasta 2 litros de agua al día y transforma el quimo en heces.",
+                            respuesta: true,
+                            explicacion: "El colon compacta residuos y reabsorbe una gran cantidad de agua para formar heces."
+                        },
+                        {
+                            pregunta: "La vesícula biliar produce bilis y el hígado solo la almacena.",
+                            respuesta: false,
+                            explicacion: "El hígado produce bilis y la vesícula la almacena antes de liberarla al intestino delgado."
+                        },
+                        {
+                            pregunta: "El recto y el canal anal participan en la eliminación de heces a través de esfínteres internos y externos.",
+                            respuesta: true,
+                            explicacion: "Se detalla que el canal anal posee esfínter interno y externo que controlan la defecación."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Soy un tubo de 9 metros de viaje; comienzo en la boca y termino en el ano, transformando bolo en heces. ¿Qué sistema soy?",
+                            opciones: ["Sistema urinario", "Sistema digestivo", "Sistema respiratorio", "Sistema endocrino"],
+                            respuesta: 1,
+                            explicacion: "El sistema digestivo incluye el tracto desde la boca hasta el ano, con unos 9 m de longitud."
+                        },
+                        {
+                            pregunta: "Me mezclo con el bolo en el estómago, soy ácida y bactericida; sin mí, la B12 no se absorbería bien. ¿Qué secreción soy?",
+                            opciones: ["Bilis", "Jugo gástrico con factor intrínseco", "Jugo pancreático", "Moco intestinal"],
+                            respuesta: 1,
+                            explicacion: "El jugo gástrico con ácido y factor intrínseco permite digestión y posterior absorción de vitamina B12."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 3–5: Urinario y alteraciones",
+                icono: "🚽",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es la función principal del sistema urinario descrita en el módulo?",
+                            opciones: [
+                                "Regular la temperatura corporal",
+                                "Regular volumen y composición de líquidos corporales y eliminar desechos en forma de orina",
+                                "Producir hormonas tiroideas",
+                                "Almacenar nutrientes absorbidos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El sistema urinario regula volumen y composición de líquidos y elimina productos de desecho como orina."
+                        },
+                        {
+                            pregunta: "¿Qué estructura almacena la orina hasta su eliminación?",
+                            opciones: [
+                                "Riñón",
+                                "Uréter",
+                                "Vejiga urinaria",
+                                "Uretra"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La vejiga es un saco muscular que actúa como reservorio de orina entre micciones."
+                        },
+                        {
+                            pregunta: "¿Cuál de las siguientes afirmaciones sobre la uretra es correcta según el módulo?",
+                            opciones: [
+                                "En mujeres es más larga que en hombres",
+                                "En hombres cumple función urinaria y reproductora",
+                                "En mujeres drena también semen",
+                                "Es idéntica en longitud en ambos sexos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se indica que la uretra masculina es más larga y tiene doble función: orina y semen."
+                        },
+                        {
+                            pregunta: "¿Cuál NO es una medida para reducir el riesgo de infecciones urinarias mencionada?",
+                            opciones: [
+                                "Beber abundante agua",
+                                "Orinar con frecuencia y no retener",
+                                "Limpiar de atrás hacia adelante tras usar el baño",
+                                "Buena higiene genital diaria"
+                            ],
+                            respuesta: 2,
+                            explicacion: "El módulo indica limpiar de adelante hacia atrás para evitar arrastrar gérmenes anales hacia el tracto urinario."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La cistitis es más frecuente en mujeres por la menor longitud de la uretra.",
+                            respuesta: true,
+                            explicacion: "Se destaca la corta uretra femenina como factor de riesgo para infecciones vesicales."
+                        },
+                        {
+                            pregunta: "La litiasis renal se caracteriza por la presencia de cálculos en riñón o vías urinarias, causando dolor intenso.",
+                            respuesta: true,
+                            explicacion: "Se describe litiasis como piedras en riñón o uréter con dolor, náuseas y a veces hematuria."
+                        },
+                        {
+                            pregunta: "La pielonefritis es una infección del riñón que suele comenzar como infección urinaria baja y requiere tratamiento responsable.",
+                            respuesta: true,
+                            explicacion: "El texto menciona progresión desde uretra/vejiga al riñón y necesidad de cuidados estrictos."
+                        },
+                        {
+                            pregunta: "En la insuficiencia renal aguda, los riñones aumentan su capacidad para eliminar desechos en menos de 48 horas.",
+                            respuesta: false,
+                            explicacion: "La insuficiencia renal aguda es la pérdida rápida de la capacidad para eliminar desechos y mantener equilibrio hidroelectrolítico."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Tengo forma de poroto rojizo y filtro la sangre; formo orina y controlo líquidos y electrolitos. ¿Qué órgano soy?",
+                            opciones: ["Vejiga", "Riñón", "Uréter", "Intestino grueso"],
+                            respuesta: 1,
+                            explicacion: "Los riñones filtran la sangre, forman orina y regulan el medio interno."
+                        },
+                        {
+                            pregunta: "Si me inflamo, orinar arde, huele mal y duele en el pubis. Soy frecuente en embarazo y mala higiene. ¿Qué afección soy?",
+                            opciones: ["Litiasis renal", "Cistitis", "Pielonefritis", "Prostatitis"],
+                            respuesta: 1,
+                            explicacion: "La cistitis se manifiesta con polaquiuria, disuria, orina turbia y maloliente, especialmente en mujeres."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 6–7: Endocrino y trastornos",
+                icono: "🧠",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es la función general de las hormonas según el módulo?",
+                            opciones: [
+                                "Actuar solo como enzimas digestivas",
+                                "Ser mensajeros químicos que regulan funciones y metabolismo",
+                                "Formar parte de la pared celular",
+                                "Servir como única fuente de energía"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Las hormonas son mensajeros químicos que regulan metabolismo, crecimiento, conducta y funciones de órganos."
+                        },
+                        {
+                            pregunta: "La hormona tiroidea tiroxina (T4) tiene entre sus efectos:",
+                            opciones: [
+                                "Disminuir siempre la tasa metabólica basal",
+                                "Regular la producción de energía y el desarrollo de tejidos",
+                                "Inhibir completamente el crecimiento",
+                                "Producir insulina en el páncreas"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La tiroxina controla la producción de energía y ayuda a que los tejidos crezcan con forma y proporciones adecuadas."
+                        },
+                        {
+                            pregunta: "La insulina, producida por el páncreas, tiene como función principal:",
+                            opciones: [
+                                "Aumentar la presión arterial",
+                                "Permitir la entrada de glucosa en las células y regular su concentración en sangre",
+                                "Estimular la secreción de jugo gástrico",
+                                "Aumentar la producción de cortisol"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La insulina permite que la glucosa ingrese a las células para usarse como energía o almacenarse."
+                        },
+                        {
+                            pregunta: "La diabetes mellitus se caracteriza por:",
+                            opciones: [
+                                "Disminución de glucosa en sangre de forma permanente",
+                                "Exceso de glucosa en sangre por deficiencia o mal uso de insulina",
+                                "Producción excesiva de hormonas tiroideas",
+                                "Hipersecreción de melatonina"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La diabetes implica hiperglucemia porque no se sintetiza suficiente insulina, es defectuosa o no se usa eficazmente."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "En el hipotiroidismo hay liberación disminuida de hormonas tiroideas con síntomas como fatiga, aumento de peso y frío.",
+                            respuesta: true,
+                            explicacion: "Se listan síntomas de hipotiroidismo: fatiga, aumento de peso, intolerancia al frío, piel seca, bradicardia, etc."
+                        },
+                        {
+                            pregunta: "El síndrome de Cushing se asocia a liberación aumentada de cortisol con obesidad troncal, cara en luna y estrías.",
+                            respuesta: true,
+                            explicacion: "El texto describe obesidad en parte superior, cara redondeada, estrías y otros signos por hipercortisolismo."
+                        },
+                        {
+                            pregunta: "En la hipoglucemia el nivel de glucosa en sangre está por encima de 200 mg/dl.",
+                            respuesta: false,
+                            explicacion: "La hipoglucemia se considera cuando la glucemia es menor de 70 mg/dl, con síntomas como sudoración y temblor."
+                        },
+                        {
+                            pregunta: "La diabetes tipo 1 suele aparecer en la infancia o juventud y requiere insulina inyectable de por vida.",
+                            respuesta: true,
+                            explicacion: "Se indica que la DM1 aparece en niños/jóvenes y requiere inyecciones de insulina ajustadas a dieta y actividad."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Vivo en la silla turca y mando sobre otras glándulas; por eso me llaman maestra del sistema endócrino. ¿Qué glándula soy?",
+                            opciones: ["Tiroides", "Hipófisis o pituitaria", "Páncreas", "Suprarrenal"],
+                            respuesta: 1,
+                            explicacion: "La hipófisis, ubicada en la silla turca, regula otras glándulas mediante hormonas tróficas."
+                        },
+                        {
+                            pregunta: "Si me fallo, tendrás polidipsia, poliuria y polifagia; puedes ser tipo 1, 2 o gestacional. ¿Qué enfermedad soy?",
+                            opciones: ["Hipertiroidismo", "Diabetes mellitus", "Enfermedad de Addison", "Síndrome de Cushing"],
+                            respuesta: 1,
+                            explicacion: "La triada polidipsia, poliuria y polifagia es característica de la diabetes mellitus descrita en el módulo."
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let unidadActual = 0;
+        let tipoEjercicioActual = "multipleChoice";
+        let indiceEjercicio = 0;
+        let respuestasUsuario = [];
+        let puntuacion = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarUnidades();
+            renderizarEjercicio();
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    cambiarUnidad(index);
+                });
+            });
+        });
+
+        function renderizarUnidades() {
+            const contenedor = document.getElementById('unidades-contenido');
+            contenedor.innerHTML = '';
+
+            unidadesData.forEach((unidad, idx) => {
+                const div = document.createElement('div');
+                div.className = `contenido-unidad ${idx === unidadActual ? 'activo' : ''}`;
+                div.id = `unidad-${idx}`;
+                div.innerHTML = `
+                    <div class="ejercicio-tabs">
+                        <button class="tab-btn ${tipoEjercicioActual === 'multipleChoice' ? 'activo' : ''}" data-tipo="multipleChoice">
+                            ✓ Múltiple Opción
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'verdaderoFalso' ? 'activo' : ''}" data-tipo="verdaderoFalso">
+                            ✓ Verdadero/Falso
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'adivinanza' ? 'activo' : ''}" data-tipo="adivinanza">
+                            🎯 Adivinanza
+                        </button>
+                    </div>
+                    <div id="ejercicios-${idx}"></div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cambiarTipoEjercicio(this.getAttribute('data-tipo'));
+                });
+            });
+        }
+
+        function renderizarEjercicio() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicios = unidad.ejercicios[tipoEjercicioActual] || [];
+            if (ejercicios.length === 0) return;
+
+            const ejercicio = ejercicios[indiceEjercicio];
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+
+            let html = `
+                <div class="contador">
+                    Pregunta ${indiceEjercicio + 1} de ${ejercicios.length}
+                </div>
+
+                <div class="ejercicio-container">
+                    <div class="ejercicio-titulo">
+                        ${tipoEjercicioActual === 'multipleChoice' ? '✓' : tipoEjercicioActual === 'verdaderoFalso' ? '⚖️' : '🎯'}
+                        ${unidad.nombre}
+                    </div>
+
+                    <div class="pregunta">
+                        <div class="pregunta-texto">${ejercicio.pregunta}</div>
+                        <div class="opciones" id="opciones-${indiceEjercicio}">
+            `;
+
+            if (tipoEjercicioActual === 'multipleChoice' || tipoEjercicioActual === 'adivinanza') {
+                ejercicio.opciones.forEach((opcion, idx) => {
+                    html += `
+                        <button class="opcion" data-idx="${idx}">
+                            ${String.fromCharCode(65 + idx)}) ${opcion}
+                        </button>
+                    `;
+                });
+            } else if (tipoEjercicioActual === 'verdaderoFalso') {
+                html += `
+                    <button class="verdadero-falso opcion" data-idx="true">
+                        ✓ Verdadero
+                    </button>
+                    <button class="verdadero-falso opcion" data-idx="false">
+                        ✗ Falso
+                    </button>
+                `;
+            }
+
+            html += `
+                        </div>
+                    </div>
+
+                    <div class="respuesta-info" id="respuesta-info">
+                        <h4>💡 Explicación:</h4>
+                        <p id="texto-explicacion"></p>
+                    </div>
+
+                    <div class="botones-ejercicio">
+                        <button class="btn btn-primario" id="btn-verificar">
+                            Verificar Respuesta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-siguiente" style="display:none;">
+                            Siguiente Pregunta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-reiniciar">
+                            Reiniciar Ejercicio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+
+            document.querySelectorAll('.opcion, .verdadero-falso').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        seleccionarOpcion(this.getAttribute('data-idx'));
+                    }
+                });
+            });
+
+            document.getElementById('btn-verificar').addEventListener('click', verificarRespuesta);
+            document.getElementById('btn-siguiente').addEventListener('click', siguientePregunta);
+            document.getElementById('btn-reiniciar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function seleccionarOpcion(indice) {
+            const botonesActuales = document.querySelectorAll('.opcion, .verdadero-falso');
+            botonesActuales.forEach(btn => btn.classList.remove('seleccionada'));
+
+            botonesActuales.forEach(btn => {
+                if (btn.getAttribute('data-idx') == indice) {
+                    btn.classList.add('seleccionada');
+                }
+            });
+
+            respuestasUsuario[indiceEjercicio] = indice;
+        }
+
+        function verificarRespuesta() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicio = unidad.ejercicios[tipoEjercicioActual][indiceEjercicio];
+            const respuestaUsuario = respuestasUsuario[indiceEjercicio];
+
+            if (respuestaUsuario === undefined) {
+                alert('Por favor selecciona una opción antes de verificar');
+                return;
+            }
+
+            const respuestaCorrecta = String(ejercicio.respuesta);
+            const opciones = document.querySelectorAll('.opcion, .verdadero-falso');
+
+            opciones.forEach(opcion => {
+                opcion.disabled = true;
+                opcion.style.cursor = 'not-allowed';
+
+                const idx = opcion.getAttribute('data-idx');
+
+                if (idx === respuestaCorrecta) {
+                    opcion.classList.add('correcta');
+                } else if (idx === String(respuestaUsuario)) {
+                    opcion.classList.add('incorrecta');
+                }
+            });
+
+            document.getElementById('texto-explicacion').textContent = ejercicio.explicacion;
+            document.getElementById('respuesta-info').classList.add('mostrar');
+
+            if (String(respuestaUsuario) === respuestaCorrecta) {
+                puntuacion += 10;
+            }
+
+            document.getElementById('btn-verificar').style.display = 'none';
+            document.getElementById('btn-siguiente').style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+
+            if (indiceEjercicio < totalPreguntas - 1) {
+                indiceEjercicio++;
+                renderizarEjercicio();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+            const porcentaje = Math.round((puntuacion / (totalPreguntas * 10)) * 100);
+
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+            contenedor.innerHTML = `
+                <div class="puntuacion">
+                    🎉 ¡Has completado el ejercicio!
+                    <br><br>
+                    Puntuación: ${puntuacion} de ${totalPreguntas * 10} puntos
+                    <br>
+                    Porcentaje: ${porcentaje}%
+                </div>
+
+                <div class="botones-ejercicio">
+                    <button class="btn btn-primario" id="btn-reintentar">
+                        Reintentar Ejercicio
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-reintentar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function cambiarUnidad(index) {
+            unidadActual = index;
+            indiceEjercicio = 0;
+            tipoEjercicioActual = 'multipleChoice';
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, idx) => {
+                btn.classList.toggle('activo', idx === index);
+            });
+
+            document.querySelectorAll('.contenido-unidad').forEach((div, idx) => {
+                div.classList.toggle('activo', idx === index);
+            });
+
+            renderizarUnidades();
+            renderizarEjercicio();
+        }
+
+        function cambiarTipoEjercicio(tipo) {
+            tipoEjercicioActual = tipo;
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tipo') === tipo) {
+                    btn.classList.add('activo');
+                }
+            });
+
+            renderizarEjercicio();
+        }
+
+        function reiniciarEjercicio() {
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+            renderizarEjercicio();
+        }
+    </script>
+</body>
+</html>
